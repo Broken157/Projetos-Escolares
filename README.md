@@ -91,9 +91,11 @@ A maioria dos projetos pode ser aberta diretamente no navegador (arquivos `.html
 4. Confira as tabelas e dados com os `select` no final do script.
 
 ### Projeto Spring Boot (LocacaoEvento-SpringBoot)
+
+[Guia e demonstração](LocacaoEvento-SpringBoot/LocacaoEvento/README.md)
 1. Abra o terminal na pasta do projeto:
    ```sh
-   cd LocacaoEvento-SpringBoot
+   cd LocacaoEvento-SpringBoot/LocacaoEvento
    ```
 2. Execute com Maven:
    ```sh
