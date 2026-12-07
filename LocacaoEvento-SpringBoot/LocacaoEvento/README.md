@@ -28,3 +28,7 @@ java -cp target/portfolio-check VerifyPricing
 ```
 
 Os casos cobrem os limites de desconto (R$ 1.000 e R$ 3.000) e mudança de porte (50/51 e 150/151 convidados). A simulação usa números fictícios. O modelo usa `double` e entradas inteiras. Uma evolução para uso real pediria validação de faixa e representação decimal explícita de valores monetários.
+
+## Testes automatizados
+
+`mvn test` executa o teste de carregamento do contexto e o teste do formulário e do cálculo via Spring MVC. Na verificação local com Java 17, os dois passaram. O cenário usa 51 convidados, duas horas e R$ 750 por hora. O valor esperado é R$ 1.425 após o desconto. O executor de validação carregou o agente do Mockito na JVM de teste para evitar a anexação dinâmica no host.
