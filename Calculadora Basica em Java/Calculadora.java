@@ -5,59 +5,44 @@ import java.util.ArrayList;
 public class Calculadora {
     private static List<String> historico = new ArrayList<>();
 
+    private static Long ultimoResultado;
+
     public static int calcular(int x, int y, String operacao) {
-        int z;
-
-        switch (operacao) {
-            case "+":
-                z = x + y;
-                adicionarAoHistorico("Somar: " + x + " + " + y + " = " + z);
-                return z;
-
-            case "-":
-                z = x - y;
-                adicionarAoHistorico("Subtrair: " + x + " - " + y + " = " + z);
-                return z;
-
-            case "*":
-                z = x * y;
-                adicionarAoHistorico("Multiplicar: " + x + " * " + y + " = " + z);
-                return z;
-
-            case "/":
-                if (y == 0) {
-                    System.out.println("Erro: Não é possível dividir por zero.");
-                    adicionarAoHistorico("Tentativa de divisão por zero: " + x + " / " + y);
-                    return 0;
-                }
-                z = x / y;
-                adicionarAoHistorico("Dividir: " + x + " / " + y + " = " + z);
-                return z;
-
-            default:
-                System.out.println("Operação inválida!");
-                return 0;
-        }
+        return Calculos.calcular(x, y, operacao);
     }
 
     public static int leia(String mensagem, Scanner ler) {
         System.out.println(mensagem);
-        while (!ler.hasNextInt()) {
-            System.out.println("Entrada inválida. Digite um número inteiro:");
-            ler.next();
+        while (ler.hasNext()) {
+            if (ler.hasNextInt()) return ler.nextInt();
+            if (ler.next().equalsIgnoreCase("ultimo")) {
+                if (ultimoResultado != null) {
+                    try {
+                        return Math.toIntExact(ultimoResultado);
+                    } catch (ArithmeticException erro) {
+                        System.out.println("O último resultado não cabe em um operando inteiro.");
+                    }
+                } else {
+                    System.out.println("Ainda não há um resultado para reutilizar.");
+                }
+            } else {
+                System.out.println("Entrada inválida. Digite um número inteiro ou 'ultimo':");
+            }
         }
-        return ler.nextInt();
+        throw new java.util.NoSuchElementException();
     }
 
     public static void doisParametros(String operacao, Scanner ler) {
         int n1 = leia("Digite um valor: ", ler);
         int n2 = leia("Digite outro valor: ", ler);
-        System.out.println("O resultado é: " + calcular(n1, n2, operacao));
+        registrar(n1 + " " + operacao + " " + n2, calcular(n1, n2, operacao));
     }
 
     public static void main(String[] arg) {
         Scanner ler = new Scanner(System.in);
         String opcao;
+        historico.clear();
+        ultimoResultado = null;
 
         do {
             System.out.println("=======================================================");
@@ -73,70 +58,69 @@ public class Calculadora {
             System.out.println("Digite 'sair' para encerrar");
             System.out.println("=======================================================");
 
+            if (!ler.hasNext()) break;
             opcao = ler.next();
 
-            switch (opcao) {
-                case "1":
-                    doisParametros("+", ler);
-                    break;
-                case "2":
-                    doisParametros("-", ler);
-                    break;
-                case "3":
-                    doisParametros("*", ler);
-                    break;
-                case "4":
-                    doisParametros("/", ler);
-                    break;
-                case "5":
-                    int i = leia("Digite um número para calcular o fatorial:", ler);
-
-                    if (i < 0) {
-                        System.out.println("Não existe fatorial de número negativo.");
-                        adicionarAoHistorico("Tentativa de fatorial inválido: " + i);
+            try {
+                switch (opcao) {
+                    case "1":
+                        doisParametros("+", ler);
                         break;
-                    }
+                    case "2":
+                        doisParametros("-", ler);
+                        break;
+                    case "3":
+                        doisParametros("*", ler);
+                        break;
+                    case "4":
+                        doisParametros("/", ler);
+                        break;
+                    case "5":
+                        int i = leia("Digite um número para calcular o fatorial:", ler);
 
-                    long rr = 1;
-                    for (int v = 1; v <= i; v++) {
-                        rr *= v;
-                    }
+                        registrar(i + "!", Calculos.fatorial(i));
+                        break;
 
-                    System.out.println("O fatorial do número é: " + rr);
-                    adicionarAoHistorico("O fatorial de " + i + " é: " + rr);
-                    break;
+                    case "6":
+                        int inicio = leia("Início do intervalo:", ler);
+                        int fim = leia("Fim do intervalo:", ler);
 
-                case "6":
-                    int inicio = leia("Início do intervalo:", ler);
-                    int fim = leia("Fim do intervalo:", ler);
+                        registrar("Soma de " + inicio + " a " + fim, Calculos.somarIntervalo(inicio, fim));
+                        break;
 
-                    int soma = 0;
-                    for (int v = Math.min(inicio, fim); v <= Math.max(inicio, fim); v++) {
-                        soma += v;
-                    }
+                    case "0":
+                        verHistorico();
+                        break;
 
-                    System.out.println("A soma do intervalo é: " + soma);
-                    adicionarAoHistorico("A soma do intervalo de " + inicio + " e " + fim + " é: " + soma);
-                    break;
+                    case "sair":
+                    case "Sair":
+                    case "SAIR":
+                        System.out.println("Programa encerrado!");
+                        break;
 
-                case "0":
-                    verHistorico();
-                    break;
-
-                case "sair":
-                case "Sair":
-                case "SAIR":
-                    System.out.println("Programa encerrado!");
-                    break;
-
-                default:
-                    System.out.println("Opção inválida. Tente novamente.");
-                    break;
+                    default:
+                        System.out.println("Opção inválida. Tente novamente.");
+                        break;
+                }
+            } catch (ArithmeticException | IllegalArgumentException erro) {
+                String mensagem = erro.getMessage().equals("integer overflow")
+                        ? "Resultado fora do limite de int." : erro.getMessage();
+                System.out.println("Erro: " + mensagem);
+                adicionarAoHistorico("Erro: " + mensagem);
+            } catch (java.util.NoSuchElementException entradaEncerrada) {
+                break;
             }
 
         } while (!opcao.equalsIgnoreCase("sair"));
 
         ler.close();
+    }
+
+    private static void registrar(String expressao, long resultado) {
+        ultimoResultado = resultado;
+        String linha = expressao + " = " + resultado;
+        System.out.println(linha);
+        adicionarAoHistorico(linha);
     }
 
     private static void adicionarAoHistorico(String operacao) {

@@ -109,3 +109,7 @@ A maioria dos projetos pode ser aberta diretamente no navegador (arquivos `.html
 ---
 
 Feito por [Broken157](https://github.com/Broken157).
+
+## Demonstrações
+
+A [coleção de demonstrações](https://broken157.github.io/demonstracoes-projetos/) inclui a calculadora, os fluxos de reserva e cotação, o painel Queizy, o Post-it e os guias de xadrez e tênis.

@@ -1,0 +1,7 @@
+:root{color:#172420;background:#f5f7f3;font:1rem/1.5 system-ui,sans-serif}
+body{margin:3rem auto;width:min(42rem,calc(100% - 2rem))}
+main{padding:clamp(1rem,5vw,2rem);background:white;border:1px solid #9aaa9f;border-radius:1rem}
+h1{font:700 clamp(2.2rem,6vw,3.6rem)/1.05 Georgia,serif;margin:.25rem 0}
+a{color:#006753}button{background:#006753;color:white;font:inherit;padding:.55rem .8rem;border:0;border-radius:.4rem;cursor:pointer;min-height:2.75rem}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #9b4f00;outline-offset:3px}.controls{display:flex;gap:.6rem;flex-wrap:wrap}
+dl div{display:flex;justify-content:space-between;border-bottom:1px solid #cad9d1;padding:.7rem 0;font-size:1.15rem}dt,dd{margin:0}dd{font-weight:800}

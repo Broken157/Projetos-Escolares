@@ -1,5 +1,7 @@
 package com.ifsp.br.estudo1.model;
 
+import java.math.BigDecimal;
+
 public class Evento {
     private String nomeCliente;
     private int qntdConvidados;
@@ -14,31 +16,19 @@ public class Evento {
     }
 
     public String tipoEvento() {
-        if (qntdConvidados < 51) {
-            tipoE = "Evento Pequeno";
-        } else if (qntdConvidados < 151) { // já cobre >= 51
-            tipoE = "Evento Médio";
-        } else {
-            tipoE = "Evento Grande";
-        }
+        tipoE = Orcamento.classificar(qntdConvidados);
         return tipoE;
     }
 
     public double calcularValorBase() {
-        valorBase = this.qntdHoras * this.valorH;
+        valorBase = (double) this.qntdHoras * this.valorH;
         return valorBase;
     }
 
     public double calcularDesconto() {
         double valorPraDesconto = calcularValorBase();
 
-        if (valorPraDesconto <= 1000) {
-            desconto = 0.0;
-        } else if (valorPraDesconto <= 3000) {
-            desconto = 0.05;
-        } else {
-            desconto = 0.12;
-        }
+        desconto = Orcamento.faixa(BigDecimal.valueOf(valorPraDesconto)) / 100.0;
         return desconto;
     }
 

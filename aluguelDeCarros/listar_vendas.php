@@ -65,7 +65,7 @@
                                 echo "<tr>";
                                 echo "<td>" . htmlspecialchars($venda['id']) . "</td>";
                                 echo "<td>" . htmlspecialchars($venda['nome_cliente']) . "</td>";
-                                echo "<td>" . htmlspecialchars($venda['cpf_cliente']) . "</td>";
+                                echo "<td>" . htmlspecialchars(str_repeat('•', 8) . substr(preg_replace('/\\D/', '', $venda['cpf_cliente']), -3)) . "</td>";
                                 echo "<td>" . htmlspecialchars($venda['modelo_carro']) . "</td>";
                                 echo "<td>" . htmlspecialchars($venda['placa_carro']) . "</td>";
                                 echo "<td>" . number_format($venda['valor_venda'], 2, ',', '.') . "</td>";

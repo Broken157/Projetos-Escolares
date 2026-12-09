@@ -55,7 +55,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
 
     } catch (Exception $e) {
-        die("Erro ao salvar a venda: " . $e->getMessage());
+        error_log("Falha no cadastro de venda.");
+        http_response_code(500);
+        exit("Não foi possível salvar a venda.");
     }
 } else {
     header("Location: index.php");

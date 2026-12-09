@@ -1,34 +1,23 @@
-# Locação de eventos — projeto acadêmico
+# Simulador de locação de eventos
 
-Aplicação Java com Spring Boot e Thymeleaf para simular a locação de eventos. O README geral do repositório descreve cálculo de valor base, desconto, valor final e classificação de evento.
+Aplicação Spring Boot e Thymeleaf para estimar locações, com preço por hora, duração, número de convidados e desconto. O serviço calcula valores com `BigDecimal` e arredonda o desconto para centavos.
 
-## Estrutura e execução
+| Total base | Desconto |
+| --- | --- |
+| Até R$ 1.000,00 | 0% |
+| Acima de R$ 1.000,00 até R$ 3.000,00 | 5% |
+| Acima de R$ 3.000,00 | 12% |
 
-O projeto Maven fica em `LocacaoEvento-SpringBoot/LocacaoEvento`, dentro do repositório. O `pom.xml` declara Java 17 e Spring Boot 4.0.5.
+Até 50 convidados a categoria é Pequeno. De 51 a 150, Médio. A partir de 151, Grande.
 
-```sh
-cd LocacaoEvento-SpringBoot/LocacaoEvento
-mvn spring-boot:run
+## Executar
+
+Com Java 17 ou superior, use `./mvnw spring-boot:run` e abra `http://localhost:8080/locacao`. No Windows, use `mvnw.cmd`. O formulário exibe o erro e preserva os dados preenchidos quando um valor está fora da faixa.
+
+```text
+GET /api/orcamento?convidados=80&horas=4&valorHora=450.00
 ```
 
-O README geral indica o endereço `http://localhost:8080/locacao`. Esta execução e o resultado ainda não foram verificados nesta revisão.
+O resultado desse exemplo é R$ 1.800,00 de base, 5% de desconto e R$ 1.710,00 de total. A API usa as mesmas regras do formulário e responde HTTP 400 com mensagem para entradas inválidas. Execute `./mvnw test` para verificar as faixas e os fluxos HTTP.
 
-## Verificação e autoria
-
-O `pom.xml` declara dependências para testes. Os testes disponíveis e a contribuição individual precisam ser conferidos antes de divulgar resultados ou atribuições detalhadas.
-
-## Demonstração da regra de preço
-
-O formulário usa GET em `/locacao` e envia POST a `/resultados`. O programa `VerifyPricing.java` exercita o modelo sem servidor ou bibliotecas externas. Na raiz deste projeto Maven:
-
-```powershell
-New-Item -ItemType Directory -Force target/portfolio-check | Out-Null
-javac -encoding UTF-8 -d target/portfolio-check VerifyPricing.java src/main/java/com/ifsp/br/estudo1/model/Evento.java
-java -cp target/portfolio-check VerifyPricing
-```
-
-Os casos cobrem os limites de desconto (R$ 1.000 e R$ 3.000) e mudança de porte (50/51 e 150/151 convidados). A simulação usa números fictícios. O modelo usa `double` e entradas inteiras. Uma evolução para uso real pediria validação de faixa e representação decimal explícita de valores monetários.
-
-## Testes automatizados
-
-`mvn test` executa o teste de carregamento do contexto e o teste do formulário e do cálculo via Spring MVC. Na verificação local com Java 17, os dois passaram. O cenário usa 51 convidados, duas horas e R$ 750 por hora. O valor esperado é R$ 1.425 após o desconto. O executor de validação carregou o agente do Mockito na JVM de teste para evitar a anexação dinâmica no host.
+[Experimente a versão gratuita no navegador](https://broken157.github.io/demonstracoes-projetos/simulador-locacao/).

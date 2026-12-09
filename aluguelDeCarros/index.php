@@ -10,6 +10,7 @@
     <header>
         <h1>Formulário de Venda de Carros</h1>
         <a href="listar_vendas.php" class="view-button">Exibir Vendas</a>
+        <a href="reservas/public/index.php" class="view-button">Reservar veículo</a>
     </header>
     <main>
         <form action="salvar_venda.php" method="POST">

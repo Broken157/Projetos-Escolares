@@ -144,3 +144,5 @@ body{
         width: 70vw;
     }
 }
+.placar-link { margin: 1rem auto; width: min(100% - 2rem, 65rem); }
+.placar-link a { color: #26583e; font-weight: 700; }

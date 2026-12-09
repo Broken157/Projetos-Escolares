@@ -1,46 +1,79 @@
 package com.ifsp.br.estudo1.Controller;
 
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+import com.ifsp.br.estudo1.model.Orcamento;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
-import com.ifsp.br.estudo1.model.Evento;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class LocacaoController {
-	@GetMapping("/locacao")
-	public String exibirFormulario() {
-		return "locacao";
-	}
-	
-	@PostMapping("/resultados")
-	public String locacao(@RequestParam String txtNome,
-	                      @RequestParam int txtConvidados,
-	                      @RequestParam int txtHoras,
-	                      @RequestParam int txtValorH,
-	                      Model model) {
+    @GetMapping("/locacao")
+    public String exibirFormulario() {
+        return "locacao";
+    }
 
-	    Evento locacao = new Evento();
-	    locacao.setNomeCliente(txtNome);
-	    locacao.setConvidados(txtConvidados);
-	    locacao.setHoras(txtHoras);
-	    locacao.setValorH(txtValorH);
+    @PostMapping("/resultados")
+    public String locacao(@RequestParam String txtNome, @RequestParam String txtConvidados,
+                          @RequestParam String txtHoras, @RequestParam String txtValorH, Model model) {
+        model.addAttribute("nome", txtNome);
+        model.addAttribute("convidados", txtConvidados);
+        model.addAttribute("horas", txtHoras);
+        model.addAttribute("valorHora", txtValorH);
+        try {
+            var nome = txtNome.trim();
+            if (nome.isEmpty() || nome.length() > 120) {
+                throw new IllegalArgumentException("Informe um nome com até 120 caracteres.");
+            }
+            var cotacao = cotar(txtConvidados, txtHoras, txtValorH);
+            var moeda = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
+            model.addAttribute("nome", nome);
+            model.addAttribute("QuantidadeConvidados", cotacao.convidados());
+            model.addAttribute("ValorBase", cotacao.valorBase().doubleValue());
+            model.addAttribute("desconto", (double) cotacao.percentual());
+            model.addAttribute("ValorFinal", cotacao.total().doubleValue());
+            model.addAttribute("TipoE", cotacao.categoria());
+            model.addAttribute("baseFormatada", moeda.format(cotacao.valorBase()));
+            model.addAttribute("descontoFormatado", moeda.format(cotacao.desconto()));
+            model.addAttribute("totalFormatado", moeda.format(cotacao.total()));
+            return "resultados";
+        } catch (IllegalArgumentException erro) {
+            model.addAttribute("erro", erro.getMessage());
+            return "locacao";
+        }
+    }
 
-	    locacao.calcularValorBase();
-	    locacao.calcularDesconto();
-	    locacao.calcularValorFinal();
-	    locacao.tipoEvento();
+    @GetMapping("/api/orcamento")
+    @ResponseBody
+    public ResponseEntity<?> orcamento(@RequestParam String convidados, @RequestParam String horas,
+                                      @RequestParam String valorHora) {
+        try {
+            return ResponseEntity.ok(cotar(convidados, horas, valorHora));
+        } catch (IllegalArgumentException erro) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErroOrcamento(erro.getMessage()));
+        }
+    }
 
-	    model.addAttribute("nome", locacao.getNomeCliente());
-	    model.addAttribute("QuantidadeConvidados", locacao.getConvidados());
-	    model.addAttribute("ValorBase", locacao.getValorBase());
-	    model.addAttribute("desconto", locacao.getDesconto() * 100);
-	    model.addAttribute("ValorFinal", locacao.getValorFinal());
-	    model.addAttribute("TipoE", locacao.getTipoE());
+    private static Orcamento cotar(String convidados, String horas, String valorHora) {
+        try {
+            var valor = valorHora.trim();
+            if (!valor.matches("[0-9]{1,6}(?:[.,][0-9]{1,2})?")) {
+                throw new NumberFormatException();
+            }
+            return Orcamento.calcular(Integer.parseInt(convidados.trim()), Integer.parseInt(horas.trim()),
+                    new BigDecimal(valor.replace(',', '.')));
+        } catch (NumberFormatException erro) {
+            throw new IllegalArgumentException("Use convidados e horas inteiros e um valor por hora com até duas casas decimais.");
+        }
+    }
 
-	    return "resultados";
-	}
-	
+    private record ErroOrcamento(String mensagem) {}
 }

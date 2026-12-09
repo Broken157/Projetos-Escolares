@@ -1,31 +1,27 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Informação de locação</title>
-<link rel="stylesheet" href="/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador de locação</title>
+  <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-	<div class="container">
-		<h2>Simulador de Locacao</h2>
-		<form action="/resultados" method="Post">
-		<div>
-		<label for="nome">Nome do cliente:</label>
-		<input type="text" id="nome" name="txtNome">
-		</br>
-		<label for="convidados">Quantidade de convidados:</label>
-		<input type="number" id="convidados" name="txtConvidados">
-		</br>
-		<label for="horas">Quantidade de horas:</label>
-		<input type="number" id="horas" name="txtHoras">
-		</br>
-		<label for="valor">Valor da hora:</label>
-		<input type="number" id="valor" name="txtValorH">
-		</br>
-		</div>
-		<button type="submit">Calcular locação</button>
-		</form>
-	</div>
+<main class="container">
+  <h1>Simulador de locação</h1>
+  <p>Informe os dados para calcular o valor e o desconto do evento.</p>
+  <p th:if="${erro}" th:text="${erro}" role="alert"></p>
+  <form action="/resultados" method="post">
+    <label for="nome">Nome do cliente</label>
+    <input type="text" id="nome" name="txtNome" maxlength="120" th:value="${nome}" required>
+    <label for="convidados">Pessoas convidadas</label>
+    <input type="number" id="convidados" name="txtConvidados" min="1" max="10000" th:value="${convidados}" required>
+    <label for="horas">Duração em horas</label>
+    <input type="number" id="horas" name="txtHoras" min="1" max="168" th:value="${horas}" required>
+    <label for="valor">Valor por hora em reais</label>
+    <input type="text" inputmode="decimal" id="valor" name="txtValorH" th:value="${valorHora}" required>
+    <button type="submit">Calcular locação</button>
+  </form>
+</main>
 </body>
 </html>

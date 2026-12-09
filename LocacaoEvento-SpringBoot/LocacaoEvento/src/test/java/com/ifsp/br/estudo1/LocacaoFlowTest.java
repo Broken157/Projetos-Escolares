@@ -32,4 +32,26 @@ class LocacaoFlowTest {
                 .andExpect(model().attribute("ValorFinal", 1425.0))
                 .andExpect(model().attribute("TipoE", "Evento Médio"));
     }
+
+    @Test
+    void validaOrcamentoComCentavosEExibeErroDeEntrada() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc.perform(get("/api/orcamento")
+                .param("convidados", "151").param("horas", "1").param("valorHora", "3000,99"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2640.87))
+                .andExpect(jsonPath("$.percentual").value(12))
+                .andExpect(jsonPath("$.categoria").value("Evento Grande"));
+        mvc.perform(get("/api/orcamento")
+                .param("convidados", "0").param("horas", "1").param("valorHora", "900"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").exists());
+        mvc.perform(post("/resultados")
+                .param("txtNome", "Pessoa de teste").param("txtConvidados", "25")
+                .param("txtHoras", "0").param("txtValorH", "20.50"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("locacao"))
+                .andExpect(model().attribute("horas", "0"))
+                .andExpect(model().attributeExists("erro"));
+    }
 }

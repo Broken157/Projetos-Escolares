@@ -193,3 +193,24 @@ body {
     text-decoration: none;
     cursor: pointer;
 }
+.button-container { flex-wrap: wrap; gap: .5rem; }
+#postItText { max-width: 100%; margin-right: 0; box-sizing: border-box; }
+.counter { position: static; text-align: center; }
+#postItContainer { position: relative; min-height: 560px; margin-bottom: 120px; }
+.post-it { box-sizing: border-box; max-width: 100%; }
+.post-it-text { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; }
+#minimizedContainer { box-sizing: border-box; }
+#storageStatus { text-align: center; color: #812624; }
+.modal { position: fixed; inset: 0; width: min(500px, 90vw); height: auto; padding: 0; border: 0; border-radius: 10px; background: #fff; }
+.modal[open] { display: block; }
+.modal::backdrop { background: #0008; }
+.modal-content { box-sizing: border-box; width: 100%; margin: 0; border: 0; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid #1c4d9b; outline-offset: 3px; }
+#minimizedContainer:empty { display: none; }
+
+.backup-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.backup-controls button { font: inherit; padding: .35rem .65rem; border: 1px solid #596879; border-radius: .3rem; color: #17384f; background: white; cursor: pointer; }
+.import-label { font-weight: 650; }
+#importNotes { max-width: 100%; }
+#backupStatus { text-align: center; }
+#backupStatus:empty { display: none; }
