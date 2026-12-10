@@ -16,6 +16,12 @@ SELECT * FROM vw_queizy_vendas_categoria ORDER BY mes, total_itens DESC;
 SELECT idCompra, diferenca FROM vw_queizy_conciliacao WHERE diferenca <> 0;
 ```
 
-[Ver painel com os agregados de exemplo](https://broken157.github.io/demonstracoes-projetos/queizy/).
+[Abrir o painel de vendas e conciliação](https://broken157.github.io/demonstracoes-projetos/queizy/).
 
-A visualização foi exportada após aplicar dados-demonstracao.sql à base acadêmica. O arquivo é opcional e se destina a uma instância descartável.
+O painel usa um recorte das duas cargas SQL versionadas. Para reproduzir o JSON público com Python 3, sem instalar dependências, execute nesta pasta:
+
+```sh
+python exportar_painel.py pedidos.json
+```
+
+O arquivo inclui somente identificador do pedido, data, pagamento, situação, totais e itens. Os valores monetários são exportados em centavos. A revisão da diferença é mantida no navegador.
