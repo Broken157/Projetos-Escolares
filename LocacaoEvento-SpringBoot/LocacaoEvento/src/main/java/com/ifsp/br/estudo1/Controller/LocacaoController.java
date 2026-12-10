@@ -2,9 +2,11 @@ package com.ifsp.br.estudo1.Controller;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
+import java.util.List;
 import java.util.Locale;
 
 import com.ifsp.br.estudo1.model.Orcamento;
+import com.ifsp.br.estudo1.model.Planejamento;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -59,6 +61,18 @@ public class LocacaoController {
             return ResponseEntity.ok(cotar(convidados, horas, valorHora));
         } catch (IllegalArgumentException erro) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErroOrcamento(erro.getMessage()));
+        }
+    }
+
+    @GetMapping("/api/orcamento/planejamento")
+    @ResponseBody
+    public ResponseEntity<?> planejamento(@RequestParam String espaco, @RequestParam int convidados,
+                                         @RequestParam int horas,
+                                         @RequestParam(defaultValue = "") List<String> servicos) {
+        try {
+            return ResponseEntity.ok(Planejamento.calcular(espaco, convidados, horas, servicos));
+        } catch (IllegalArgumentException erro) {
+            return ResponseEntity.badRequest().body(new ErroOrcamento(erro.getMessage()));
         }
     }
 

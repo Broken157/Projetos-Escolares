@@ -54,4 +54,23 @@ class LocacaoFlowTest {
                 .andExpect(model().attribute("horas", "0"))
                 .andExpect(model().attributeExists("erro"));
     }
+
+    @Test
+    void calculaPlanejamentoComServicosOpcionais() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        var rota = "/api/orcamento/planejamento";
+        mvc.perform(get(rota).param("espaco", "terraco").param("convidados", "80").param("horas", "4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1710.00))
+                .andExpect(jsonPath("$.servicos").isEmpty());
+        mvc.perform(get(rota).param("espaco", "terraco").param("convidados", "80").param("horas", "4")
+                        .param("servicos", "som"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2030.00))
+                .andExpect(jsonPath("$.servicos[0].quantidade").value(1));
+        mvc.perform(get(rota).param("espaco", "terraco").param("convidados", "80").param("horas", "4")
+                        .param("servicos", "desconhecido"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").exists());
+    }
 }
